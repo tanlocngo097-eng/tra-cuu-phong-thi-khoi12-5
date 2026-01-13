@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tra cứu phòng thi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg,#eaf6ff,#f5fbff);
+    margin:0;
+    padding:0;
+}
+.container{
+    max-width:720px;
+    margin:60px auto;
+    background:#fff;
+    border-radius:24px;
+    padding:32px 36px 28px;
+    box-shadow:0 20px 40px rgba(0,0,0,.12);
+}
+.header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:20px;
+}
+.header img{
+    width:56px;
+    height:56px;
+}
+.header h1{
+    font-size:22px;
+    margin:0;
+}
+.header small{
+    color:#666;
+}
+.search{
+    display:flex;
+    gap:12px;
+    margin:18px 0;
+}
+.search input{
+    flex:1;
+    padding:14px 16px;
+    font-size:16px;
+    border-radius:14px;
+    border:1px solid #cfdcff;
+    outline:none;
+}
+.search button{
+    padding:14px 22px;
+    border:none;
+    border-radius:14px;
+    background:#2563eb;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+}
+.search button:hover{opacity:.9}
+.note{
+    font-size:14px;
+    color:#666;
+    margin-bottom:14px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th,td{
+    text-align:left;
+    padding:10px 6px;
+    border-bottom:1px solid #e5e7eb;
+}
+th{
+    font-weight:600;
+}
+.footer{
+    text-align:center;
+    margin-top:18px;
+    color:#666;
+    font-size:14px;
+}
+.error{
+    color:red;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="logo.png" alt="logo">
+        <div>
+            <h1>HỆ THỐNG TRA CỨU HỌC SINH</h1>
+            <small>Dữ liệu nội bộ</small>
+        </div>
+    </div>
+
+    <div class="search">
+        <input id="sbd" placeholder="Nhập số báo danh">
+        <button onclick="traCuu()">Tra cứu</button>
+    </div>
+
+    <div class="note">Gợi ý: nhập đúng số báo danh</div>
+
+    <div id="ketqua"></div>
+
+    <div class="footer">© TRƯỜNG THPT</div>
+</div>
+
+<script>
+let data = [];
+
+fetch("data.json")
+  .then(r => r.json())
+  .then(d => data = d);
+
+function dong(mon, phong){
+    if(!phong || phong.toLowerCase() === "không thi") return "";
+    return `<tr><td>${mon}</td><td>${phong}</td></tr>`;
+}
+
+function traCuu(){
+    const sbd = document.getElementById("sbd").value.trim();
+    const kq = data.find(x => x.sbd == sbd);
+    const result = document.getElementById("ketqua");
+
+    if(!kq){
+        result.innerHTML = "<div class='error'>Không tìm thấy học sinh</div>";
+        return;
+    }
+
+    result.innerHTML = `
+    <table>
+        <tr><th>Họ tên</th><td>${kq.hoTen}</td></tr>
+        <tr><th>Lớp</th><td>${kq.lop}</td></tr>
+    </table>
+
+    <table>
+        <tr><th>Môn</th><th>Phòng thi</th></tr>
+        ${dong("Toán", kq.toan)}
+        ${dong("Ngữ văn", kq.nguVan)}
+        ${dong("Ngoại ngữ", kq.ngoaiNgu)}
+        ${dong("Vật lý", kq.vatLi)}
+        ${dong("Hóa học", kq.hoaHoc)}
+        ${dong("Sinh học", kq.sinhHoc)}
+        ${dong("Địa lý", kq.diaLi)}
+        ${dong("Lịch sử", kq.lichSu)}
+        ${dong("GDPL", kq.gdpl)}
+        ${dong("Công nghệ", kq.congNghe)}
+        ${dong("Tin học", kq.tinHoc)}
+    </table>
+    `;
+}
+</script>
+</body>
+</html>
